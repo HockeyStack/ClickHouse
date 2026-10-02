@@ -3,6 +3,7 @@
 members = [
     "../prql-cmake",
     "../polyglot-cmake",
+    "../aho_corasick-cmake",
     "../vortex-cmake",
     "../pcodec-cmake",
     "../wasmtime-cmake",
@@ -24,6 +25,7 @@ crate-type = ["staticlib"]
 [features]
 prql = ["dep:_ch_rust_prql"]
 polyglot = ["dep:_ch_rust_polyglot"]
+aho_corasick = ["dep:_ch_rust_aho_corasick"]
 vortex = ["dep:_ch_rust_vortex"]
 pco = ["dep:_ch_rust_pco"]
 wasmtime = ["dep:_ch_rust_wasmtime"]
@@ -33,6 +35,7 @@ chdig = ["dep:_ch_rust_chdig"]
 [dependencies]
 _ch_rust_prql = { path = "../prql-cmake", optional = true }
 _ch_rust_polyglot = { path = "../polyglot-cmake", optional = true }
+_ch_rust_aho_corasick = { path = "../aho_corasick-cmake", optional = true }
 _ch_rust_vortex = { path = "../vortex-cmake", optional = true }
 _ch_rust_pco = { path = "../pcodec-cmake", optional = true }
 _ch_rust_wasmtime = { path = "../wasmtime-cmake", optional = true }
