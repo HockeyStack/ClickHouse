@@ -895,9 +895,9 @@ static const QueryTreeNodePtr & getComparisonFilterExpressionNode(const QueryTre
 /// Returns ALWAYS_FALSE if a contradiction is found, ALWAYS_TRUE if the condition holds
 /// for the column type or is implied by existing filters, or ADDED otherwise.
 /// `expression` is a precomputed key, or a node that is hashed only when `filter_map` is accessed.
-template <typename Expression>
+template <typename FilterMap, typename Expression>
 static AddComparisonFilterResult addComparisonFilter(
-    ComparisonFilterMap & filter_map,
+    FilterMap & filter_map,
     const Expression & expression,
     ComparisonFilterInfo new_filter,
     bool enable_pruning,
@@ -2505,7 +2505,7 @@ private:
         /// nested ANDs participate) plus the already-derived conjuncts. A derived conjunct implied
         /// by one of them is not appended: the later pruning pass sees only the direct arguments of
         /// this AND and could not remove e.g. `x < 3` derived for `(x < 2 AND x < y) AND y < 3`.
-        ComparisonFilterMap derived_conjunct_filters;
+        QueryTreeNodePtrWithHashMap<ExpressionFilters> derived_conjunct_filters;
 
         QueryTreeNodes arguments;
         collectFlattenedLogicalArguments(function_node, function_node.getFunctionName(), arguments);
