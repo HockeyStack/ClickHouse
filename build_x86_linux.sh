@@ -22,7 +22,7 @@ sync_rust_locks_to_vendor() {
       -v "${REPO_ROOT}:/ClickHouse" \
       -w /ClickHouse \
       "$IMAGE" \
-      bash -lc "cd /ClickHouse/rust/workspace && /rust/rustup/toolchains/nightly-2026-03-22-\$(uname -m)-unknown-linux-gnu/bin/cargo update --config=/ClickHouse/${BUILD_DIR}/contrib/corrosion-cmake/config.toml --offline"
+      bash -lc "cd /ClickHouse/contrib/rust-contrib-workspace && /rust/rustup/toolchains/nightly-2026-11-02-\$(uname -m)-unknown-linux-gnu/bin/cargo update --config=/ClickHouse/${BUILD_DIR}/contrib/corrosion-cmake/config.toml --offline"
 
     docker run --rm \
       -v "${REPO_ROOT}:/ClickHouse" \
@@ -30,7 +30,7 @@ sync_rust_locks_to_vendor() {
       "$IMAGE" \
       bash -lc '
 set -e
-cargo=/rust/rustup/toolchains/nightly-2026-03-22-$(uname -m)-unknown-linux-gnu/bin/cargo
+cargo=/rust/rustup/toolchains/nightly-2026-11-02-$(uname -m)-unknown-linux-gnu/bin/cargo
 update_precise() {
     pkg="$1"
     from="$2"
@@ -68,7 +68,7 @@ update_precise zerocopy 0.8.47 0.8.48
 
 cleanup_rust_locks() {
     if [[ "${RUST_LOCK_WAS_CLEAN:-0}" == "1" ]]; then
-        git checkout -- rust/workspace/Cargo.lock
+        git checkout -- contrib/rust-contrib-workspace/Cargo.lock
     fi
     if [[ "${CHDIG_LOCK_WAS_CLEAN:-0}" == "1" ]]; then
         git -C contrib/chdig checkout -- Cargo.lock
@@ -83,7 +83,7 @@ fi
 # Check if local image exists, if not offer to build it
 if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
     echo "Image '$IMAGE' not found locally."
-    echo "The Docker Hub 'latest' image has clang 19, but ClickHouse requires clang 22."
+    echo "The Docker Hub 'latest' image has clang 19, but ClickHouse requires clang 23."
     echo ""
     echo "Options:"
     echo "  1) Build images locally (takes ~10-20 min)"
@@ -116,7 +116,7 @@ mkdir -p "$CACHE_DIR" "${REPO_ROOT}/${BUILD_DIR}"
 
 RUST_LOCK_WAS_CLEAN=0
 CHDIG_LOCK_WAS_CLEAN=0
-git diff --quiet -- rust/workspace/Cargo.lock && RUST_LOCK_WAS_CLEAN=1
+git diff --quiet -- contrib/rust-contrib-workspace/Cargo.lock && RUST_LOCK_WAS_CLEAN=1
 git -C contrib/chdig diff --quiet -- Cargo.lock && CHDIG_LOCK_WAS_CLEAN=1
 
 LOG_FILE="${REPO_ROOT}/${BUILD_DIR}/build_amd_release_$(date +%Y%m%d_%H%M%S).log"
@@ -138,7 +138,7 @@ docker run --rm \
   -v "${CACHE_DIR}:/root/.cache/sccache" \
   -w /ClickHouse \
   "$IMAGE" \
-  bash -c "${JOB_EXPORTS}cmake --debug-trycompile -DCMAKE_VERBOSE_MAKEFILE=1 -LA -S /ClickHouse -B /ClickHouse/${BUILD_DIR} -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_THINLTO=1 -DSANITIZE= -DENABLE_CHECK_HEAVY_BUILDS=1 -DBUILD_STRIPPED_BINARY=1 -DENABLE_CLICKHOUSE_SELF_EXTRACTING=1 -DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22 -DCOMPILER_CACHE=${COMPILER_CACHE} -DCMAKE_TOOLCHAIN_FILE=/ClickHouse/cmake/linux/toolchain-x86_64.cmake -DENABLE_BUILD_PROFILING=1 -DENABLE_TESTS=0 -DENABLE_LEXER_TEST=0 -DENABLE_UTILS=0 -DCMAKE_FIND_PACKAGE_NO_PACKAGE_REGISTRY=ON -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_LOCALSTATEDIR=/var -DCMAKE_SKIP_INSTALL_ALL_DEPENDENCY=ON -DSPLIT_DEBUG_SYMBOLS=ON -DBUILD_STANDALONE_KEEPER=1 -DCLICKHOUSE_OFFICIAL_BUILD=1 -DCLICKHOUSE_DISABLE_RUSTC_WRAPPER=1 ${CMAKE_JOB_FLAGS}" \
+  bash -c "${JOB_EXPORTS}cmake --debug-trycompile -DCMAKE_VERBOSE_MAKEFILE=1 -LA -S /ClickHouse -B /ClickHouse/${BUILD_DIR} -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_THINLTO=1 -DSANITIZE= -DENABLE_CHECK_HEAVY_BUILDS=1 -DBUILD_STRIPPED_BINARY=1 -DENABLE_CLICKHOUSE_SELF_EXTRACTING=1 -DCMAKE_C_COMPILER=clang-23 -DCMAKE_CXX_COMPILER=clang++-23 -DCOMPILER_CACHE=${COMPILER_CACHE} -DCMAKE_TOOLCHAIN_FILE=/ClickHouse/cmake/linux/toolchain-x86_64.cmake -DENABLE_BUILD_PROFILING=1 -DENABLE_TESTS=0 -DENABLE_LEXER_TEST=0 -DENABLE_UTILS=0 -DCMAKE_FIND_PACKAGE_NO_PACKAGE_REGISTRY=ON -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_LOCALSTATEDIR=/var -DCMAKE_SKIP_INSTALL_ALL_DEPENDENCY=ON -DSPLIT_DEBUG_SYMBOLS=ON -DBUILD_STANDALONE_KEEPER=1 -DCLICKHOUSE_OFFICIAL_BUILD=1 -DCLICKHOUSE_DISABLE_RUSTC_WRAPPER=1 ${CMAKE_JOB_FLAGS}" \
   > "${LOG_FILE}" 2>&1
 
 sync_rust_locks_to_vendor >> "${LOG_FILE}" 2>&1
