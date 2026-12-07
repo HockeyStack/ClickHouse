@@ -74,6 +74,7 @@ docker run --rm \
   > "${LOG_FILE}" 2>&1
 
 docker run --rm \
+  --ulimit nofile=1048576:1048576 \
   -v "${REPO_ROOT}:/ClickHouse" \
   -v "${CACHE_DIR}:/root/.cache/sccache" \
   -w /ClickHouse \
